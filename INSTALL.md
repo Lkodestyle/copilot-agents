@@ -97,6 +97,29 @@ Add the live agent-selection check (needs a Copilot-entitled token):
 docker run --rm -e GH_TOKEN=$env:GH_TOKEN copilot-agents-validate
 ```
 
+## 7. Optional: install the ponytail plugin (YAGNI guardrail)
+
+[ponytail](https://github.com/DietrichGebert/ponytail) is an optional, separately-maintained
+Copilot CLI plugin that enforces minimal, pragmatic code generation. It is **not bundled**
+with this hub — install it from the marketplace so it stays current:
+
+```bash
+copilot plugin marketplace add DietrichGebert/ponytail
+copilot plugin install ponytail@ponytail
+```
+
+Or, inside an interactive `copilot` session:
+
+```
+/plugin marketplace add DietrichGebert/ponytail
+/plugin install ponytail@ponytail
+```
+
+Verify with `/plugin` (it should appear in the installed list). Commands are namespaced by
+plugin name — e.g. `/ponytail:ponytail ultra` to set intensity, `/ponytail:ponytail-review`
+to scan the current diff. ponytail's lifecycle hooks require **Node.js on your PATH** (this
+hub already requires Node 22+); without it the skills still work and only the hooks are skipped.
+
 ## Troubleshooting
 
 - **"directory is not trusted"** — set `COPILOT_TRUSTED_DIRECTORIES` to the repo path, or

@@ -70,6 +70,37 @@ before launching `copilot` — **never commit them**. Details in `INSTALL.md`.
 
 ---
 
+## Optional companion: ponytail (YAGNI guardrail)
+
+[ponytail](https://github.com/DietrichGebert/ponytail) (MIT) is a separate Copilot CLI
+plugin that injects a *"laziest senior dev in the room"* decision ladder into the agent —
+before writing code it checks whether the code is necessary, already exists, is in the
+stdlib, or can be a one-liner. It pairs well with this hub: copilot-agents gives you the
+15 domain specialists, ponytail keeps what they generate minimal.
+
+It is **not vendored** here (to avoid drift) — install it directly from the marketplace:
+
+```bash
+copilot plugin marketplace add DietrichGebert/ponytail
+copilot plugin install ponytail@ponytail
+```
+
+Inside an interactive Copilot session, use the `/plugin` equivalents. Commands are
+namespaced by plugin, e.g. `/ponytail:ponytail ultra`, `/ponytail:ponytail-review`.
+
+| Command | Purpose |
+|---------|---------|
+| `/ponytail [lite\|full\|ultra\|off]` | Set intensity, or report the current level. |
+| `/ponytail-review` | Review the current diff for over-engineering → delete-list. |
+| `/ponytail-audit` | Audit the whole repo, not just the diff. |
+| `/ponytail-debt` | Track deferred shortcuts in a ledger. |
+| `/ponytail-gain` | Measured impact scoreboard (less code, cost, time). |
+
+> ponytail's lifecycle hooks need **Node.js on your PATH** (already required by this hub).
+> The skills work without it; only the two hooks are skipped.
+
+---
+
 ## Repository layout
 
 ```
