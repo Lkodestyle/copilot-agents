@@ -1,0 +1,76 @@
+# Copilot MCP Server Configuration (canonical reference)
+# ---------------------------------------------------------------------------
+# This file is the human-readable source of truth for the MCP servers this hub
+# uses. It is written in the official GitHub Copilot `mcp-servers:` YAML schema
+# (see https://docs.github.com/en/copilot/reference/custom-agents-configuration).
+#
+# How it is consumed:
+#   1. Copilot CLI runtime  -> reads repo-level JSON at ./.mcp.json (kept in sync
+#                              with this file). `stdio` in JSON maps to `local` here.
+#   2. Per-agent embedding   -> paste a server block under an agent's frontmatter
+#                              `mcp-servers:` key to scope it to that agent only.
+#
+# Secret/variable substitution (all supported by Copilot):
+#   $COPILOT_MCP_VALUE                  - env var / header
+#   ${COPILOT_MCP_VALUE}                - env var / header (Claude Code syntax)
+#   ${COPILOT_MCP_VALUE:-default}       - env var / header with default
+#   ${{ secrets.COPILOT_MCP_VALUE }}    - Agents secret (YAML frontmatter only)
+#   ${{ vars.COPILOT_MCP_VALUE }}       - Agents variable (YAML frontmatter only)
+#
+# `tools: ["*"]` enables every tool the server exposes. Narrow it per agent if
+# you only need a subset (e.g. tools: ["search_docs"]).
+# ---------------------------------------------------------------------------
+
+mcp-servers:
+  # Persistent knowledge graph shared across sessions. No config required.
+  memory:
+    type: local
+    command: npx
+    args:
+      - "-y"
+      - "@modelcontextprotocol/server-memory"
+    tools: ["*"]
+
+  # Up-to-date library/framework documentation. No config required.
+  context7:
+    type: local
+    command: npx
+    args:
+      - "-y"
+      - "@upstash/context7-mcp@latest"
+    tools: ["*"]
+
+  # Supabase project interaction (DB, edge functions, advisors).
+  # Requires a personal access token exposed as an Agents secret.
+  supabase:
+    type: local
+    command: npx
+    args:
+      - "-y"
+      - "@supabase/mcp-server-supabase@latest"
+    tools: ["*"]
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.COPILOT_MCP_SUPABASE_ACCESS_TOKEN }}
+
+  # Notion workspace access. Requires an integration token.
+  notion:
+    type: local
+    command: npx
+    args:
+      - "-y"
+      - "@notionhq/notion-mcp-server"
+    tools: ["*"]
+    env:
+      NOTION_TOKEN: ${{ secrets.COPILOT_MCP_NOTION_TOKEN }}
+
+  # Read/write/search an Obsidian vault. Requires the vault path.
+  obsidian-vault:
+    type: local
+    command: npx
+    args:
+      - "-y"
+      - "@bitbonsai/mcpvault@latest"
+      - "${OBSIDIAN_VAULT_PATH}"
+    tools: ["*"]
+    env:
+      OBSIDIAN_VAULT_PATH: ${OBSIDIAN_VAULT_PATH}

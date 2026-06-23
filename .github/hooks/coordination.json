@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "mkdir -p .github && printf '{\"session_id\":\"%s\",\"started_at\":\"%s\",\"tasks\":[],\"completed_at\":null}' \"$(date +%s)\" \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" > .github/coordination-state.json && echo '[coordinator] session initialized'",
+        "powershell": "$id=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds(); $ts=[DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'); New-Item -ItemType Directory -Force -Path .github | Out-Null; (@{session_id=\"$id\";started_at=$ts;tasks=@();completed_at=$null} | ConvertTo-Json -Compress) | Set-Content -Path .github/coordination-state.json; Write-Host '[coordinator] session initialized'",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "bash": "if [ -f .github/coordination-state.json ]; then rm -f .github/coordination-state.json && echo '[coordinator] session ended — coordination state cleaned'; fi",
+        "powershell": "if (Test-Path .github/coordination-state.json) { Remove-Item -Force .github/coordination-state.json; Write-Host '[coordinator] session ended — coordination state cleaned' }",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
